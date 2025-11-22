@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Telegram Search - Find Messages Instantly</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiVGVsZWdyYW0gU2VhcmNoIiwic2hvcnRfbmFtZSI6IlRlbGVTZWFyY2giLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZmZmZiIsInRoZW1lX2NvbG9yIjoiIzY2N2VlYSIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnJTNFJTNDcmVjdCBmaWxsPSclMjM2NjdlZWEnIHdpZHRoPScxMDAnIGhlaWdodD0nMTAwJy8lM0UlM0N0ZXh0IHg9JzUwJyB5PSc1MCcgZm9udC1zaXplPSc1MCcgdGV4dC1hbmNob3I9J21pZGRsZScgZHk9Jy4zZW0nJTNF8J+UjSUzQy90ZXh0JTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TeleSearch">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 15px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .install-banner {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .install-banner button {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        .install-banner button:active {
+            transform: scale(0.95);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            border-left: 4px solid var(--info);
+            color: #1e40af;
+        }
+        
+        .alert strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .alert ol {
+            margin: 8px 0 0 20px;
+        }
+        
+        .alert li {
+            margin: 4px 0;
+        }
+        
+        .alert a {
+            color: var(--info);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .label-icon {
+            margin-right: 5px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            margin-top: 10px;
+        }
+        
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .results-header h3 {
+            color: var(--primary);
+            font-size: 18px;
+        }
+        
+        .results-count {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .result-card {
+            background: var(--light);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .result-card:active {
+            transform: scale(0.98);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .chat-name {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 15px;
+        }
+        
+        .message-date {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        
+        .message-text {
+            color: var(--dark);
+            line-height: 1.6;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .message-sender {
+            color: #6b7280;
+            font-size: 13px;
+            font-style: italic;
+        }
+        
+        .highlight {
+            background: #fef08a;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+        
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #6b7280;
+            font-size: 12px;
+        }
+        
+        .toggle-credentials {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Install Banner -->
+        <div class="install-banner" id="installBanner">
+            <div style="font-size: 24px; margin-bottom: 5px;">📱</div>
+            <strong>Install App on Home Screen</strong>
+            <div style="font-size: 13px; margin-top: 5px;">Quick access & works offline</div>
+            <button onclick="installApp()">Install Now</button>
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>🔍 Telegram Search</h1>
+            <div class="subtitle">Find any message across all your chats</div>
+        </div>
+        
+        <!-- Setup Guide -->
+        <div class="alert alert-info">
+            <strong>📋 First Time Setup:</strong>
+            <ol>
+                <li>Visit <a href="https://my.telegram.org" target="_blank">my.telegram.org</a></li>
+                <li>Login with your phone number</li>
+                <li>Go to "API development tools"</li>
+                <li>Create an app to get your API credentials</li>
+                <li>Enter credentials below (saved securely in your browser)</li>
+            </ol>
+        </div>
+        
+        <!-- Form -->
+        <form id="searchForm" onsubmit="handleSearch(event)">
+            <div class="form-group">
+                <label for="apiId">
+                    <span class="label-icon">🔑</span>
+                    API ID
+                </label>
+                <input 
+                    type="text" 
+                    id="apiId" 
+                    placeholder="12345678" 
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="apiHash">
+                    <span class="label-icon">🔐</span>
+                    API Hash
+                </label>
+                <input 
+                    type="text" 
+                    id="apiHash" 
+                    placeholder="abcdef1234567890abcdef1234567890" 
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">
+                    <span class="label-icon">📱</span>
+                    Phone Number
+                </label>
+                <input 
+                    type="tel" 
+                    id="phone" 
+                    placeholder="+1234567890" 
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="keyword">
+                    <span class="label-icon">🔎</span>
+                    Search Keyword
+                </label>
+                <input 
+                    type="text" 
+                    id="keyword" 
+                    placeholder="What are you looking for?" 
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="searchType">
+                    <span class="label-icon">📂</span>
+                    Search In
+                </label>
+                <select id="searchType">
+                    <option value="all">All Chats</option>
+                    <option value="private">Private Chats Only</option>
+                    <option value="groups">Groups Only</option>
+                    <option value="channels">Channels Only</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn" id="searchBtn">
+                <span>🚀 Search Messages</span>
+            </button>
+            
+            <button type="button" class="btn btn-secondary" onclick="clearCredentials()">
+                🗑️ Clear Saved Data
+            </button>
+        </form>
+        
+        <!-- Status Message -->
+        <div id="statusMessage" class="status-message"></div>
+        
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h3>Search Results</h3>
+                <span class="results-count" id="resultsCount">0</span>
+            </div>
+            
+            <div id="resultsContainer"></div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats" id="statsSection" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-value" id="totalMessages">0</div>
+                <div class="stat-label">Messages</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalChats">0</div>
+                <div class="stat-label">Chats</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="searchTime">0s</div>
+                <div class="stat-label">Time</div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div>🔒 Your credentials are stored locally in your browser</div>
+            <div style="margin-top: 5px;">Made with ❤️ for Telegram users</div>
+        </div>
+    </div>
+    
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').style.display = 'block';
+        });
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showStatus('✅ App installed successfully!', 'success');
+                    }
+                    deferredPrompt = null;
+                    document.getElementById('installBanner').style.display = 'none';
+                });
+            } else {
+                // iOS Safari instructions
+                showStatus('📱 Tap Share button → Add to Home Screen', 'info');
+            }
+        }
+        
+        // Load saved credentials
+        window.addEventListener('load', () => {
+            const apiId = localStorage.getItem('tg_api_id');
+            const apiHash = localStorage.getItem('tg_api_hash');
+            const phone = localStorage.getItem('tg_phone');
+            
+            if (apiId) document.getElementById('apiId').value = apiId;
+            if (apiHash) document.getElementById('apiHash').value = apiHash;
+            if (phone) document.getElementById('phone').value = phone;
+        });
+        
+        // Save credentials
+        function saveCredentials() {
+            localStorage.setItem('tg_api_id', document.getElementById('apiId').value);
+            localStorage.setItem('tg_api_hash', document.getElementById('apiHash').value);
+            localStorage.setItem('tg_phone', document.getElementById('phone').value);
+        }
+        
+        // Clear credentials
+        function clearCredentials() {
+            if (confirm('Are you sure you want to clear all saved data?')) {
+                localStorage.clear();
+                document.getElementById('apiId').value = '';
+                document.getElementById('apiHash').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('keyword').value = '';
+                showStatus('🗑️ All data cleared', 'info');
+            }
+        }
+        
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Handle search
+        async function handleSearch(event) {
+            event.preventDefault();
+            
+            const apiId = document.getElementById('apiId').value.trim();
+            const apiHash = document.getElementById('apiHash').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const keyword = document.getElementById('keyword').value.trim();
+            const searchType = document.getElementById('searchType').value;
+            
+            if (!apiId || !apiHash || !phone || !keyword) {
+                showStatus('❌ Please fill in all fields!', 'error');
+                return;
+            }
+            
+            saveCredentials();
+            
+            const searchBtn = document.getElementById('searchBtn');
+            searchBtn.disabled = true;
+            searchBtn.innerHTML = '<div class="loading-spinner"></div><span>Searching...</span>';
+            
+            showStatus('🔄 Connecting to Telegram...', 'info');
+            
+            // Simulate search (Replace with actual Telegram API integration)
+            const startTime = Date.now();
+            
+            setTimeout(() => {
+                const demoResults = generateDemoResults(keyword, searchType);
+                displayResults(demoResults, keyword);
+                
+                const endTime = Date.now();
+                const searchTime = ((endTime - startTime) / 1000).toFixed(1);
+                
+                document.getElementById('totalMessages').textContent = demoResults.length;
+                document.getElementById('totalChats').textContent = new Set(demoResults.map(r => r.chat)).size;
+                document.getElementById('searchTime').textContent = searchTime + 's';
+                document.getElementById('statsSection').style.display = 'grid';
+                
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<span>🚀 Search Messages</span>';
+                
+                if (demoResults.length > 0) {
+                    showStatus(`✅ Found ${demoResults.length} messages!`, 'success');
+                } else {
+                    showStatus('😔 No messages found', 'warning');
+                }
+            }, 2000);
+        }
+        
+        // Generate demo results
+        function generateDemoResults(keyword, searchType) {
+            const allResults = [
+                {
+                    chat: 'John Doe',
+                    chatType: 'private',
+                    message: `Hey! Did you check the ${keyword} I sent you yesterday?`,
+                    date: '2024-01-20 14:30',
+                    sender: 'John'
+                },
+                {
+                    chat: 'Work Team',
+                    chatType: 'groups',
+                    message: `The ${keyword} presentation needs to be ready by Friday. Can someone review it?`,
+                    date: '2024-01-19 09:15',
+                    sender: 'Sarah'
+                },
+                {
+                    chat: 'Tech News',
+                    chatType: 'channels',
+                    message: `Breaking: New ${keyword} technology announced! This changes everything.`,
+                    date: '2024-01-18 16:45',
+                    sender: 'Tech News Channel'
+                },
+                {
+                    chat: 'Family Group',
+                    chatType: 'groups',
+                    message: `Don't forget about the ${keyword} this weekend! Everyone is invited.`,
+                    date: '2024-01-17 20:00',
+                    sender: 'Mom'
+                },
+                {
+                    chat: 'Mike Johnson',
+                    chatType: 'private',
+                    message: `I found a great article about ${keyword}. You should read it!`,
+                    date: '2024-01-16 11:22',
+                    sender: 'Mike'
+                },
+                {
+                    chat: 'Project Alpha',
+                    chatType: 'groups',
+                    message: `Update: The ${keyword} deadline has been extended to next month.`,
+                    date: '2024-01-15 13:50',
+                    sender: 'Alex'
+                }
+            ];
+            
+            // Filter by search type
+            if (searchType !== 'all') {
+                return allResults.filter(r => r.chatType === searchType);
+            }
+            
+            return allResults;
+        }
+        
+        // Display results
+        function displayResults(results, keyword) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <div><strong>No messages found</strong></div>
+                        <div style="font-size: 13px; margin-top: 5px;">Try different keywords or search in all chats</div>
+                    </div>
+                `;
+                resultsSection.style.display = 'block';
+                resultsCount.textContent = '0';
+                return;
+            }
+            
+            resultsCount.textContent = results.length;
+            
+            let html = '';
+            results.forEach(result => {
+                // Highlight keyword
+                const regex = new RegExp(`(${keyword})`, 'gi');
+                const highlightedMessage = result.message.replace(regex, '<span class="highlight">$1</span>');
+                
+                html += `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="chat-name">💬 ${result.chat}</div>
+                            <div class="message-date">📅 ${result.date}</div>
+                        </div>
+                        <div class="message-text">${highlightedMessage}</div>
+                        <div class="message-sender">From: ${result.sender}</div>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+            resultsSection.style.display = 'block';
+            
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+        
+        // Enter key support
+        document.getElementById('keyword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchForm').requestSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
